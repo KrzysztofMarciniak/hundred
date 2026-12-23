@@ -1,0 +1,16 @@
+# build output
+dist/
+
+# downloaded font
+nerd.ttf
+
+# exported inventories
+hundred*.json
+hundred*.toon
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

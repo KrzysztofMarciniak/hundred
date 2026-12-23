@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hundred: own less, count it</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:nerd;src:url(nerd.ttf)}
+#grid i,li b,#icons span{font-family:nerd;font-style:normal;display:grid;place-items:center}
+#grid i{font-size:clamp(.6rem,2.2vw,1rem)}li b{width:1.6rem}
+#icons{display:flex;flex-wrap:wrap;gap:.25rem;width:100%;border:0;padding:0}#icons input{position:absolute;opacity:0}
+#icons span{width:2.2rem;height:2.2rem;border:1px solid var(--line);cursor:pointer}
+#icons :checked+span{background:var(--ink);color:var(--bg)}#icons :focus-visible+span{outline:2px solid var(--ink)}
+progress{width:100%;accent-color:#2a9d8f}#grid{position:sticky;top:1rem;align-self:start}
+@media(max-width:44rem){#grid{position:static}li{flex-wrap:wrap}}
+[hidden]{display:none}footer{border-top:2px solid var(--ink);margin-top:2rem}a{color:inherit}
+:root{--bg:#eef1ea;--ink:#152a20;--line:#b9c4b6;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#121c17;--ink:#e6eee4;--line:#3b4d42}}
+body{margin:0 auto;max-width:60rem;padding:1.5rem;background:var(--bg);color:var(--ink);font:16px/1.4 'Bricolage Grotesque',sans-serif}
+h1{font-size:clamp(3rem,13vw,7rem);line-height:.9;margin:0;letter-spacing:-.04em}
+main{display:grid;gap:2rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))}
+#grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;align-content:start}
+#grid i{aspect-ratio:1;border:1px solid var(--line)}
+input,select,button,label.b{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--ink);padding:.4rem .6rem;cursor:pointer}
+form,nav{display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0}#name{flex:1;min-width:8rem}#limit{width:5rem}
+ul{list-style:none;padding:0}li{display:flex;gap:.4rem;align-items:center;border-top:1px solid var(--line);padding:.4rem 0}
+li i{width:.8rem;height:.8rem;flex:none}li span{flex:1;overflow-wrap:anywhere}small{display:block;opacity:.7}li.true span{opacity:.45}
+#warn,#msg{font-weight:800}
+
+:root{--bg:#fff;--ink:#000;--line:#000;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--bg:#000;--ink:#fff;--line:#fff;color-scheme:dark}}
+:root[data-theme=yellow]{--bg:#ffd23f}:root[data-theme=mint]{--bg:#a8f0c6}:root[data-theme=blue]{--bg:#a9d4ff}:root[data-theme=pink]{--bg:#ffb8d2}
+body,input,select,button,label.b{border-radius:0}
+main{display:block}
+#grid{position:static;grid-template-columns:repeat(20,1fr);gap:3px;margin:1rem 0}
+@media(max-width:44rem){#grid{grid-template-columns:repeat(10,1fr)}}
+#grid i{border-width:1.5px}#grid i[style]{background:var(--ink)!important;color:var(--bg)!important}
+li b,#chips button{color:var(--ink)!important;border-color:var(--ink)!important}
+li{border-top:0;border-bottom:2px dashed var(--line)}
+#count{display:block;font-size:2.5rem}progress{accent-color:var(--ink)}
+#themes button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#themes input{width:3rem;height:2.4rem;padding:2px}
+</style></head><body>
+<nav id="themes" aria-label="Color theme"><button data-t="">Auto</button><button data-t="yellow">Yellow</button><button data-t="mint">Mint</button><button data-t="blue">Blue</button><button data-t="pink">Pink</button><input type="color" id="custom" value="#ffd23f" aria-label="Custom background color"></nav>
+<h1>Hundred</h1>
+<p>Own less. Count it. <b id="count">Loading</b></p>
+<p><label>Item limit <input id="limit" type="number" min="1" max="1000"></label></p>
+<progress id="bar" aria-label="Items used"></progress>
+<p id="warn" role="status"></p>
+<main>
+<div id="grid"></div>
+<section>
+<form id="add"><input id="name" placeholder="Item name" aria-label="Item name" maxlength="60"><select id="cat" aria-label="Category"></select><select id="needs" aria-label="Needs another item"></select><fieldset id="icons" aria-label="Icon"></fieldset><button id="save">Add item</button><button type="button" id="cancel" hidden>Cancel</button></form>
+<p id="msg" role="status"></p>
+<form id="newcat"><input id="catname" placeholder="New category" aria-label="New category" maxlength="30"><button>Add category</button></form>
+<nav id="chips"></nav>
+<input id="search" type="search" placeholder="Search items" aria-label="Search items">
+<ul id="list"></ul>
+<nav><button id="json">Export JSON</button><button id="toon">Export TOON</button><label class="b">Import file<input id="file" type="file" accept=".json,.toon" hidden></label></nav>
+</section>
+</main>
+<footer><h2>Reading</h2><ul>
+<li><a href="https://livingminimally.weebly.com/100-items.html">Living Minimally: 100 items</a></li>
+<li><a href="https://www.theminimalists.com/288/">The Minimalists: my 288 things</a></li>
+<li><a href="https://zenhabits.net/minimalist-fun-the-100-things-challenge/">Zen Habits: the 100 things challenge</a></li>
+</ul></footer>
+<script>
+const root=document.documentElement,tabs=document.getElementById("themes"),pick=document.getElementById("custom");
+function theme(t){
+  root.removeAttribute("data-theme");root.removeAttribute("style");
+  if(/^#[0-9a-f]{6}$/i.test(t)){
+    const n=parseInt(t.slice(1),16),light=.299*(n>>16)+.587*(n>>8&255)+.114*(n&255)>140,ink=light?"#000":"#fff";
+    root.dataset.theme="custom";pick.value=t;
+    root.style.cssText=`--bg:${t};--ink:${ink};--line:${ink};color-scheme:${light?"light":"dark"}`;
+  }else if(t)root.dataset.theme=t;
+  for(const b of tabs.querySelectorAll("button"))b.setAttribute("aria-pressed",b.dataset.t===t);
+  document.cookie="theme="+encodeURIComponent(t)+"; max-age=31536000; path=/; SameSite=Lax";
+}
+tabs.addEventListener("click",e=>{if("t" in e.target.dataset)theme(e.target.dataset.t)});
+pick.addEventListener("input",()=>theme(pick.value));
+theme(decodeURIComponent((document.cookie.match(/(?:^|; )theme=([^;]*)/)||[,""])[1]));
+</script>
+<script src="wasm_exec.js"></script>
+<script>
+const go=new Go();
+WebAssembly.instantiateStreaming(fetch("app.wasm"),go.importObject).then(r=>go.run(r.instance))
+.catch(e=>document.getElementById("msg").textContent="Could not load app: "+e);
+</script>
+</body></html>
